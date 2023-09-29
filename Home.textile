@@ -1,0 +1,127 @@
+Introduction
+In this project, I am a data analyst working with E-Motors to analyze the company's performance between November 2018 to June 2023. 
+
+Dataset: This is a family-owned business in Calgary and due to privacy concerns, I would not be sharing the dataset here.
+
+Table Structure:
+The dataset consists of the following columns:
+•	[Product_Category]: broad classification of the products carried by the business.
+•	[Product_Subcategory]: sub classification of the products.
+•	[Product_Type]: classification of the products based on services offered by the business.
+•	[Date]: Date of the transaction.
+•	[Transaction_ID]: unique transaction number assigned to the service received.
+•	[Transaction_Type]: classification by the business based on the type of customer receiving services.
+•	[Customer_ID]: unique number assigned to each of their customers.
+•	[Quantity]: quantity of products purchased.
+•	[Sales_Price]: unit cost of products purchased.
+•	[Amount]: cost of services received.
+
+Tools Used:
+•	Python
+•	SQL
+•	Tableau
+
+Exploratory Data Analysis with Python:
+
+Check for missing information in the dataset
+for col in df.columns:
+    pct_missing = np.mean(df[col].isnull())
+    print('{} - {}%'.format(col, round(pct_missing*100)))
+
+Check for outliers in the numeric columns
+df.boxplot(column=['Quantity'])
+
+df.boxplot(column=['Amount'])
+
+Check for the correlation between Sales_Price and Amount
+sns.regplot(x="Sales_Price", y="Amount", data=df)
+
+Check the correlation matrix between numeric columns
+correlation_matrix = df.corr()
+sns.heatmap(correlation_matrix, annot = True)
+plt.title("Correlation matrix for Numeric Features")
+plt.xlabel("Performance")
+plt.ylabel("Performance")
+plt.show()
+
+Then sort the pairs
+corr_pairs = correlation_matrix.unstack()
+print(corr_pairs)
+sorted_pairs = corr_pairs.sort_values(kind="quicksort")
+print(sorted_pairs)
+
+The columns which have a high correlation (>0.5) are then highlighted
+strong_pairs = sorted_pairs[abs(sorted_pairs) > 0.5]
+print(strong_pairs)
+
+Top products sales per year are then extracted. 
+TopProduct = df.groupby(['Product_Category', 'Year'])[["Amount"]].sum()
+TopProductSorted = TopProduct.sort_values('Amount', ascending = False)[:20]
+TopProductSorted = TopProductSorted['Amount'].astype('int64') 
+TopProductSorted
+
+Data Analysis with SQL
+
+What year recorded the highest sales?
+
+SELECT Year, SUM(Amount) AS AnnualSale
+FROM DimDates dd
+JOIN FactSales fs
+ON dd.Date_SK = fs.Date_SK
+GROUP BY Year
+ORDER BY AnnualSale desc
+
+The business recorded the highest sales in 2019.
+
+Which is the most popular product category?
+
+SELECT COUNT(Product_Category)AS PopularProduct, Product_Category
+FROM DimProducts
+GROUP BY Product_Category
+ORDER BY PopularProduct desc
+
+Their most popular product category is the Paint Protection Film.
+
+Which year did the business see the largest number of new customers?
+
+SELECT COUNT(Customer_Category) AS NewCustomers, Year
+FROM DimCustomers dc
+JOIN FactSales fs
+ON dc.Customer_SK = fs.Customer_SK
+JOIN DimDates dd
+ON dd.Date_SK = fs.Date_SK
+WHERE Customer_Category = 'New_Customer'
+GROUP BY Year
+ORDER BY NewCustomers desc
+
+In 2019 they saw a total of 1908 new customers which is the largest for this time period under consideration.
+
+Which year recorded the highest number of returning customers?
+
+SELECT COUNT(Customer_Category) AS ReturningCustomers, Year
+FROM DimCustomers dc
+JOIN FactSales fs
+ON dc.Customer_SK = fs.Customer_SK
+JOIN DimDates dd
+ON dd.Date_SK = fs.Date_SK
+WHERE Customer_Category = 'Returning'
+GROUP BY Year
+ORDER BY ReturningCustomers desc
+
+In 2021, 1108 of their customers were returning customers.
+
+What is the total number of customers between November 2018 to June 2023 in their different categories?
+
+SELECT COUNT(Customer_ID) AS TotalCustomerCount, Customer_Category
+FROM DimCustomers
+GROUP BY Customer_Category
+Total	Customer_Category
+
+30	Friends&Family
+59	Referral
+1382	New_Customer
+715	Returning
+
+
+
+
