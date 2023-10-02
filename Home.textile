@@ -1,5 +1,11 @@
 Introduction
 In this project, I am a data analyst working with E-Motors to analyze the company's performance between November 2018 to June 2023. 
+I am going to be answering the following questions;
+* What year recorded the highest sales?
+* Which is the most popular product category?
+* Which year did the business see the largest number of new customers?
+* Which year recorded the highest number of returning customers?
+* What is the total number of customers between November 2018 to June 2023 in their different categories?
 
 Dataset: This is a family-owned business in Calgary and due to privacy concerns, I would not be sharing the dataset here.
 
@@ -122,6 +128,12 @@ Total	Customer_Category
 1382	New_Customer
 715	Returning
 
+
+Conclusion;
+From the results obtained above 2019 was the year when the business performed best. I made the following recommendations to the stakeholder;
+* Worthy of note is the fact that the data under consideration for 2023 is incomplete and further analysis is recommended at the close of the year. 
+* E-Motors' stakeholders were investigating the impact of a marketing campaign launched in December 2021 on their sales. From the analysis they saw more new customers in 2021 so the campaign did not have significant impact on their operations. 
+* The Paint Protection Film is their most popular product so I recommended that in order to see their sales increase, their promotion or campaign be centered around this product.
 
 
 
