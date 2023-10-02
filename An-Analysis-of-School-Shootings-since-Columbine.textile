@@ -1,0 +1,108 @@
+Introduction
+In this project, I performed an analysis of school shootings in the USA since Columbine. The period under consideration in this study is 1999 to 2018.
+I am going to be answering the following questions;
+* Which year has recorded the highest number of shootings?
+* Which of the schools have recorded more than one incident since columbine?
+* Which schools have recorded the highest number of casualties and in what year?
+* What are the shooting types and which is the predominant shooting type?
+* Casualties by shooting_type per state
+* Classify the top shooter1 relationships
+
+Dataset: The dataset is available in this github repository, [school-shootings-since-columbine](https://github.com/washingtonpost/data-school-shootings). During data cleaning, I deleted the columns which were not relevant to my analysis. These include the following columns: uid, nces_school_id, nces_district_id, day_of_week, age_shooter1, gender_shooter1, race_ethnicity_shooter1, age_shooter2, gender_shooter2, deceased_notes and race of the students attending the institutions. Worthy of note is the fact that I took out several of these columns because most of these were blank.
+
+
+Table Structure:
+The dataset consists of the following columns:
+•	[school_name]: Name of school.
+•	[district_name]: Name of school district.
+•	[Date]: Date of shooting.
+•	[school_year]: School year of shooting.
+•	[year]: Year of shooting.
+•	[time]: Approximate time of shooting.
+•	[city]: City where school is located.
+•	[state]: State where school is located.
+•	[school_type]: Type of school (public or private).
+•	[enrollment]: Enrollment at school at time of shooting.
+•	[killed]: Number killed in shooting (excludes shooter).
+•	[injured]: Number injured in shooting (excludes shooter).
+•	[casualties]: Number killed and injured in shooting (excludes shooter).
+•	[shooting_type]: Type of shooting.
+•	[shooter_relationship1]: First shooter's relationship to school.
+
+
+Tools Used:
+•	Microsoft Excel
+•	SQL
+•	Tableau
+
+Data Cleaning and Analysis With Excel:
+* Remove duplicates: no duplicates were found
+* Applied the trim function
+* Removed the columns which are not needed to carry out the investigation
+* Data Analysis function 
+
+
+Data Analysis with SQL
+
+---Which year has recorded the highest number of shootings?
+
+SELECT Top (10) COUNT('year') As 'Total Shootings Per Year', year
+FROM [dbo].[school-shooting-since-columbine-1]
+GROUP BY year
+ORDER BY 'Total Shootings Per Year' desc
+
+There were 16 shootings in 2014 which is the highest in this dataset.
+
+---Which of the schools have recorded more than one incident since columbine?
+SELECT Top (5) COUNT('school_name') AS 'FREQUENCY', school_name
+FROM [dbo].[school-shooting-since-columbine-1]
+GROUP BY school_name
+ORDER BY FREQUENCY desc
+
+Several schools have recorded more than one shooting incident: Central High School(3), Benjamin Banneker High School(2), Booker T. Washington High School(2), Gardena High School(2) and Huffman High School(2). These are the top 5.
+
+---Which schools have recorded the highest number of casualties and in what year?
+SELECT Top (5) school_name, year, Max(CAST(casualties as int)) as 'Casualties'
+FROM [dbo].[school-shooting-since-columbine-1]
+GROUP BY school_name,year
+ORDER BY Casualties desc
+
+Columbine High School recorded a total of 34 casualties in 1999 and Marjory Stoneman Douglas High School recorded 34 as well in 2018. These are the highest in this dataset.
+
+--- What are the shooting types and which is predominant shooting type?
+SELECT COUNT(shooting_type)AS 'Type-of-Shooting', shooting_type
+FROM [dbo].[school-shootins-since-columbine-2]
+GROUP BY shooting_type
+ORDER BY [Type-of-Shooting] desc
+
+The predominant shooting type is targeted responsible for 130 incidents.
+
+---- Casualties by shooting_type per state
+SELECT
+[dbo].[school-shooting-since-columbine-1].state,
+SUM(CASE WHEN [shooting_type] = 'indiscriminate' THEN 1 ELSE 0 END) AS 'Indiscriminate' ,
+SUM(CASE WHEN [shooting_type] = 'targeted' THEN 1 ELSE 0 END) AS 'Targeted',
+SUM(CASE WHEN [shooting_type] = 'accidental' THEN 1 ELSE 0 END) AS 'Accidental',
+SUM(CASE WHEN [shooting_type] NOT IN ('indiscriminate', 'targeted', 'accidental') THEN 1 ELSE 0 END) AS 'Other',
+SUM([casualties]) AS 'Count of Casualties'
+FROM [dbo].[school-shooting-since-columbine-1]
+JOIN [dbo].[school-shootins-since-columbine-2]
+ON [dbo].[school-shooting-since-columbine-1].year = [dbo].[school-shootins-since-columbine-2].year
+GROUP BY state
+
+The state of California has recorded the highest number of casualties, a total of 743 closely followed by Florida which has recorded 615.
+ 
+--- Classify the top shooter relationships
+SELECT Top (7) COUNT('shooter_relationship1') AS 'Shooter', shooter_relationship1
+FROM [dbo].[school-shootins-since-columbine-2]
+WHERE shooter_relationship1 NOT IN ('NULL','none')
+GROUP BY shooter_relationship1
+ORDER BY Shooter desc
+
+The top shooter relationship to the school is student which accounts for 114 incidents.
+
+Conclusion;
+Majority of these incidents have been recorded in public high schools. It is sad to see that the number of incidents of persons killed in these shootings has increased over time.
+
+
+
